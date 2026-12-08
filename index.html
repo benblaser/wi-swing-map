@@ -58,6 +58,7 @@ h1{font-size:17px;line-height:1.25;margin:0 0 2px;font-weight:600}
 .lab{display:flex;justify-content:space-between;color:var(--soft);font-size:12px;margin-top:4px}
 .nd{display:flex;align-items:center;gap:7px;color:var(--soft);font-size:12px;margin-top:8px}
 .nd i{width:14px;height:10px;border-radius:2px;background:var(--none);display:inline-block}
+#src{position:absolute;right:12px;bottom:calc(8px + env(safe-area-inset-bottom,0px));max-width:min(520px,calc(100% - 380px));text-align:right;font-size:11px;line-height:1.3;color:var(--soft);pointer-events:none;background:color-mix(in srgb,var(--bg) 85%,transparent);padding:2px 7px;border-radius:6px}
 #zoom{display:flex;gap:4px;justify-content:flex-end;margin-bottom:8px}
 #zoom button{width:32px;height:32px;font-size:16px}
 button{width:36px;height:36px;border:0;border-radius:7px;background:var(--bg);color:var(--ink);font:600 18px/1 inherit;cursor:pointer}
@@ -72,6 +73,8 @@ button:hover{background:var(--line)}
  #info.min .where{margin:0}
  #legend{bottom:calc(12px + env(safe-area-inset-bottom,0px));width:calc(100% - 24px);padding:8px 12px}
  #legend .nd{display:none}
+ #src{right:14px;bottom:calc(1px + env(safe-area-inset-bottom,0px));max-width:none;font-size:9.5px;line-height:1.1}
+ #src .mh{display:none}
  #zoom{position:fixed;right:12px;top:68px;flex-direction:column;margin:0;z-index:2;gap:6px}
  #zoom button{background:var(--panel);border:1px solid var(--line);width:36px;height:36px}
  #head{padding:8px;top:8px;left:8px;width:calc(100% - 16px);z-index:3}
@@ -99,6 +102,7 @@ button:hover{background:var(--line)}
  </div>
 </div>
 <div class="card" id="info"></div>
+<div id="src">Source: Wisconsin Elections Commission ward-by-ward results, 2024 and 2026<span class="mh">; ward boundaries: Wisconsin LTSB; district lines: Assembly and Senate 2024, Congress 2022</span></div>
 <div class="card" id="legend">
  <div id="zoom"><button id="zi" aria-label="Zoom in">+</button><button id="zo" aria-label="Zoom out">&minus;</button><button id="zr" aria-label="Reset view">&#8962;</button></div>
  <div class="grad"></div>
@@ -177,7 +181,7 @@ function css2(n){return getComputedStyle(document.documentElement).getPropertyVa
 function pName(x,p){return p==='D'?(x[4]||'Democrat'):(x[5]||'Republican')}
 function flipPanel(i){var d=AD[i],f=flipInfo(d),h='<h2>'+LV[lvl]+' District '+d[0]+'</h2>';
  if(!f)return h+'<p class="note">No result in one of the two years, so a flip can’t be determined.</p>'+candBlock(d);
- var P={D:'Democrats',R:'Republicans'},cl=function(p){return'var(--'+(p==='D'?'dem':'rep')+')'};
+ var P={D:'Democrat',R:'Republican'},cl=function(p){return'var(--'+(p==='D'?'dem':'rep')+')'};
  var hl=f.flip?'<div class="shift" style="color:'+cl(f.w26)+'">Flipped: '+P[f.w24]+' to '+P[f.w26]+'</div>':'<div class="shift" style="color:'+cl(f.w26)+'">Held by '+P[f.w26]+'</div>';
  function ln2(y,x,w){return'<div class="row"><span>'+y+' winner</span><b>'+pName(x,w)+' ('+w+')</b></div><div class="row note"><span>Margin</span><span>'+fm(mv(x),ln(x[4]||'Democrat'),ln(x[5]||'Republican'))+'</span></div>'}
  return h+hl+ln2(2024,f.x,f.w24)+ln2(2026,f.z,f.w26)+candBlock(d)}
@@ -244,10 +248,10 @@ function rows(x,dN,rN){var T=x[0],Dm=x[1],R=x[2],O=x[3];if(!T)return'<p class="n
  +'<div class="row"><span><span class="dot" style="background:var(--none)"></span>Other</span><b>'+f(O)+' &middot; '+pc(O,T)+'</b></div>'
  +'<div class="row margin"><span>Margin</span><b>'+(Math.abs(m)<0.05?'Even':lead+' +'+Math.abs(m).toFixed(1)+' pts')+'</b></div>'
  +'<div class="row note"><span>Total votes</span><span>'+f(T)+'</span></div>'}
-function swingBlock(a,b,ca,cb,title){
+function swingBlock(a,b,ca,cb,title,pl){
  var m0=mv(a),m1=mv(b);
  if(m0===null||m1===null)return'<p class="note">Not enough votes to compare.</p>';
- var d=m1-m0,dir=Math.abs(d)<0.05?'No change in margin':'Shifted toward '+(d>0?'Democrats':'Republicans')+' by '+Math.abs(d).toFixed(1)+' pts';
+ var d=m1-m0,dir=Math.abs(d)<0.05?'No change in margin':'Shifted toward '+(d>0?(pl?'Democrats':'Democrat'):(pl?'Republicans':'Republican'))+' by '+Math.abs(d).toFixed(1)+' pts';
  function c(v,T){return'<b>'+f(v)+'<small>'+pc(v,T)+'</small></b>'}
  function rw(cl,lab,i){return'<div class="g"><span><i class="dot" style="background:var(--'+cl+')"></i>'+lab+'</span>'+c(a[i],a[0])+c(b[i],b[0])+'</div>'}
  var dr=rw('dem','Democrat',1),rr=rw('rep','Republican',2);
@@ -259,7 +263,7 @@ function labs(){var A=c24(),Bc=c26();function one(c,y){return isRace(c)?{lab:y+'
  return[one(A,'2024'),one(Bc,'2026')]}
 function crossNote(){return isRace(oS)?'':'<p class="note">These are different races ('+OFFN[bS]+' 2024 and '+OFFN[oS]+' 2026), so part of any shift reflects the candidates and the political climate, not only voters changing their minds.</p>'}
 function cty(c,code,y){if(isRace(code))return'';var v=countySum(c,code,y);if(!v[0])return'';var n=nmOf(code);return'<div class="sec">'+c+' County</div>'+rows(v,n.dem,n.rep)}
-function ctySwing(c){if(isRace(oS))return'';var a=countySum(c,c24(),0),b=countySum(c,c26(),1),l=labs();return a[0]&&b[0]?swingBlock(a,b,l[0],l[1],c+' County'):''}
+function ctySwing(c){if(isRace(oS))return'';var a=countySum(c,c24(),0),b=countySum(c,c26(),1),l=labs();return a[0]&&b[0]?swingBlock(a,b,l[0],l[1],c+' County',true):''}
 function candBlock(d){var h='';[0,1].forEach(function(y){var x=d[2+y];if(!x||!x[0])return;var T=x[0],dN=x[4]||'No Democrat on ballot',rN=x[5]||'No Republican on ballot';
   h+='<div class="row"><b>'+(y?2026:2024)+'</b></div>'+(x[1]>=x[2]?cand('dem',dN,x[1],T)+cand('rep',rN,x[2],T):cand('rep',rN,x[2],T)+cand('dem',dN,x[1],T))});
  return h?'<div class="sec">'+LV[lvl]+' candidates</div>'+h:''}
@@ -305,7 +309,7 @@ function show(i){
  if(lvl!=='w'&&i>=0){info.innerHTML=distPanel(i);return}
  if(lvl==='w'&&i>=0){info.innerHTML=wardPanel(i);return}
  var hd='<h2>Wisconsin, statewide</h2>',html,A=c24(),Bc=c26(),hint=lvl==='w'?'Point at or tap a ward to see its result.':'Point at or tap a district to see its result.';
- if(mode==='swing'){var l=labs();html=hd+'<p class="where">'+hint+'</p>'+(isRace(Bc)?'<p class="note">All '+RN[Bc]+' races combined. Only areas with both a Democrat and a Republican are shaded.</p>':'')+swingBlock(stateSum(A,0),stateSum(Bc,1),l[0],l[1])+crossNote()}
+ if(mode==='swing'){var l=labs();html=hd+'<p class="where">'+hint+'</p>'+(isRace(Bc)?'<p class="note">All '+RN[Bc]+' races combined. Only areas with both a Democrat and a Republican are shaded.</p>':'')+swingBlock(stateSum(A,0),stateSum(Bc,1),l[0],l[1],undefined,true)+crossNote()}
  else{var y=mode==='y26'?1:0,code=y?Bc:A,yr=y?2026:2024;
   if(isRace(code))html=hd+'<p class="where">'+hint+'</p><p class="note">All '+yr+' '+RN[code]+' races combined (only seats on the ballot that year).</p>'+rows(stateSum(code,y));
   else{var n=nmOf(code);html=hd+'<p class="where">'+yr+' '+OFFN[code]+'. '+hint+'</p>'+rows(stateSum(code,y),n.dem,n.rep)}}
