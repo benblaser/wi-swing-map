@@ -90,7 +90,7 @@ button:hover{background:var(--line)}
 <div class="card" id="head">
  <h1>Wisconsin election results by ward</h1>
  <p class="sub" id="sub0"></p>
- <div id="mrow"><div id="modes" role="group" aria-label="Choose view"><button data-m="y24">2024</button><button data-m="y26" class="on">2026</button><button data-m="swing">Swing</button><button data-m="vt">Vs Trump</button><button data-m="flip">Flips</button></div><button id="ht" aria-label="Show options" aria-expanded="false">&#9776;</button></div>
+ <div id="mrow"><div id="modes" role="group" aria-label="Choose view"><button data-m="y24">2024</button><button data-m="y26" class="on">2026</button><button data-m="swing">Swing</button><button data-m="flip">Flips</button></div><button id="ht" aria-label="Show options" aria-expanded="false">&#9776;</button></div>
  <div id="hx">
  <div id="lvl" role="group" aria-label="Group by"><button data-l="w" class="on">Wards</button><button data-l="a">Assembly</button><button data-l="s">Senate</button><button data-l="c">Congress</button></div>
  <div id="offs"><select id="so" aria-label="Office"></select><select id="sb" aria-label="Compare with"></select></div>
@@ -134,7 +134,7 @@ D.cn.forEach(function(d,j){var p=new Path2D(),x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
  D.cnr[j].forEach(function(a){var x=a[0],y=a[1];p.moveTo(x,y);for(var q=0;q<a.length;q+=2){if(q){x+=a[q];y+=a[q+1];p.lineTo(x,y)}if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}p.closePath()});SETS.c.AP.push(p);SETS.c.AB.push([x0,y0,x1,y1])});
 
 var SO=['P24','S24','G26','A26','R26','T26'],OFFN={P24:'President',S24:'U.S. Senate',G26:'Governor',A26:'Attorney General',R26:'Secretary of State',T26:'State Treasurer'},LV={a:'Assembly',s:'State Senate',c:'Congressional'};
-var vtY='26',vtO26='G26',vtO24='S24',mode='y26',lastMode='y26',o24='P24',o26='G26',oS='G26',bS='P24',N24=U.length,N26=U6.length;
+var mode='y26',lastMode='y26',o24='P24',o26='G26',oS='G26',bS='P24',N24=U.length,N26=U6.length;
 var RK={asm:['AS24','AS26'],sen:['SN24','SN26'],cng:['CG24','CG26']},RL={asm:'a',sen:'s',cng:'c'},RN={asm:'Assembly',sen:'State Senate',cng:'Congressional'},DX={};
 ['a','s','c'].forEach(function(l){DX[l]={};SETS[l].AD.forEach(function(d,j){DX[l][d[0]]=j})});
 function isRace(c){return!!RK[c]}
@@ -151,17 +151,15 @@ function fd(x){while(par[x]!==x){par[x]=par[par[x]];x=par[x]}return x}
 W.forEach(function(w){if(w[0]>=0&&w[1]>=0){var a=fd(w[0]),b=fd(N24+w[1]);if(a!==b)par[a]=b}});
 var cellMem={};for(var q1=0;q1<N24+N26;q1++){var r1=fd(q1);(cellMem[r1]=cellMem[r1]||[[],[]])[q1<N24?0:1].push(q1<N24?q1:q1-N24)}
 function cellSum(r,code,y){var m=cellMem[r],a=[0,0,0,0];if(!m)return a;m[y].forEach(function(u){var x=uv(code,u,y);a[0]+=x[0];a[1]+=x[1];a[2]+=x[2];a[3]+=x[3]});return a}
-function gid(i){var w=W[i];if(mode==='y26')return w[1]>=0?w[1]:-1;if(mode==='swing'||(mode==='vt'&&vtY==='26'))return w[0]>=0?fd(w[0]):w[1]>=0?fd(N24+w[1]):-1;return w[0]>=0?w[0]:-1}
-var GM={};function grp(i){var g=gid(i);if(g<0)return null;var key=mode+vtY,c=GM[key];if(!c){c=GM[key]={};for(var j=0;j<N;j++){var x=gid(j);if(x>=0)(c[x]=c[x]||[]).push(j)}}return c[g]}
+function gid(i){var w=W[i];if(mode==='y26')return w[1]>=0?w[1]:-1;if(mode==='swing')return w[0]>=0?fd(w[0]):w[1]>=0?fd(N24+w[1]):-1;return w[0]>=0?w[0]:-1}
+var GM={};function grp(i){var g=gid(i);if(g<0)return null;var c=GM[mode];if(!c){c=GM[mode]={};for(var j=0;j<N;j++){var x=gid(j);if(x>=0)(c[x]=c[x]||[]).push(j)}}return c[g]}
 var CS={};function countySum(c,code,y){var k=c+'|'+code+y;if(!CS[k]){var a=[0,0,0,0],T=y?U6:U;for(var u=0;u<T.length;u++)if(T[u][1]===c){var x=uv(code,u,y);a[0]+=x[0];a[1]+=x[1];a[2]+=x[2];a[3]+=x[3]}CS[k]=a}return CS[k]}
 var SS={};function stateSum(code,y){var k=code+y;if(!SS[k]){var n=y?N26:N24,a=[0,0,0,0];for(var u=0;u<n;u++){var x=uv(code,u,y);a[0]+=x[0];a[1]+=x[1];a[2]+=x[2];a[3]+=x[3]}SS[k]=a}return SS[k]}
 var DSC={};function dSum(l,code,y){var k=l+code+y;if(!DSC[k]){var mp=D.ud[l][y],n=y?N26:N24,o={};for(var u=0;u<n;u++){var x=uv(code,u,y),e=o[mp[u]]||(o[mp[u]]=[0,0,0,0]);e[0]+=x[0];e[1]+=x[1];e[2]+=x[2];e[3]+=x[3]}DSC[k]=o}return DSC[k]}
 function raceNm(code,y,u){var l=RL[code],j=DX[l][D.ud[l][y][u]],d=j===undefined?null:SETS[l].AD[j],x=d&&d[y?3:2];return x?{dem:x[4]||'Democrat',rep:x[5]||'Republican'}:{dem:'Democrat',rep:'Republican'}}
 function dData(d,code,y){return dSum(lvl==='w'?'a':lvl,code,y)[d[0]]||[0,0,0,0]}
 function contested(x){return!!x&&x[1]>0&&x[2]>0}
-function vtCode(){return vtY==='26'?vtO26:vtO24}
-function vtGap(x,t,code){if(!x||!t||!x[0]||!t[0])return null;if(isRace(code)&&!contested(x))return null;return x[2]/x[0]*100-t[2]/t[0]*100}
-function aVal(d){if(mode==='vt'){var vc=vtCode(),g=vtGap(dData(d,vc,vtY==='26'?1:0),dData(d,'P24',0),vc);return g===null?null:-g}
+function aVal(d){
  if(mode==='swing'){var A=c24(),B=c26(),a=dData(d,A,0),b=dData(d,B,1);if(!a[0]||!b[0])return null;if(isRace(B)&&(!contested(a)||!contested(b)))return null;return mv(b)-mv(a)}
  var y=mode==='y26'?1:0,code=y?c26():c24(),x=dData(d,code,y);if(!x[0])return null;if(isRace(code)&&!contested(x))return null;return mv(x)}
 function flipInfo(d){var x=d[2],z=d[3];if(!x||!z||!x[0]||!z[0])return null;var a=x[1]>x[2]?'D':'R',b=z[1]>z[2]?'D':'R';return{w24:a,w26:b,flip:a!==b,x:x,z:z}}
@@ -194,18 +192,16 @@ function flipSummary(){var to={D:[],R:[]},hold={D:0,R:0};AD.forEach(function(d){
 function legend(){var l;
  if(mode==='swing')l=['Toward Democrats (15+ pts)','No change','Toward Republicans (15+ pts)'];
  else if(mode==='flip')l=['Democratic seat','Paler = held','Republican seat'];
- else if(mode==='vt')l=['Republican behind Trump (8+ pts)','Same as Trump','Republican ahead of Trump (8+ pts)'];
  else{var code=mode==='y26'?c26():c24(),dl='Democrat',rl='Republican';if(!isRace(code)){dl=ln(NM[code][0]);rl=ln(NM[code][1])}l=[dl+' +50 or more','Even',rl+' +50 or more']}
  ['l1','l2','l3'].forEach(function(id,j){document.getElementById(id).textContent=l[j]});
- document.getElementById('ndt').textContent=mode==='flip'?'Seat that changed party: marked with the flip icon':mode==='vt'?'No race here, or one major party did not run':lvl==='w'?'No result matched (for example, wards created or regrouped between years)':'No race here, or one major party did not run';
- document.getElementById('sub0').textContent=mode==='flip'?'Seats that changed party between 2024 and 2026 are marked with a flip icon. Shading shows the 2026 winner’s party; paler means the seat was held.':mode==='vt'?'How far each Republican candidate ran ahead of or behind Trump’s 2024 vote in the same area.':mode==='swing'?'Change in margin from 2024 to 2026. Blue means a shift toward Democrats, red toward Republicans.':'Margin between the Democratic and Republican candidates. Wards that report together are shaded together.'}
+ document.getElementById('ndt').textContent=mode==='flip'?'Seat that changed party: marked with the flip icon':lvl==='w'?'No result matched (for example, wards created or regrouped between years)':'No race here, or one major party did not run';
+ document.getElementById('sub0').textContent=mode==='flip'?'Seats that changed party between 2024 and 2026 are marked with a flip icon. Shading shows the 2026 winner’s party; paler means the seat was held.':mode==='swing'?'Change in margin from 2024 to 2026. Blue means a shift toward Democrats, red toward Republicans.':'Margin between the Democratic and Republican candidates. Wards that report together are shaded together.'}
 function colors(){
  rgb={dem:css('--dem'),rep:css('--rep'),mid:css('--mid'),none:css('--none'),ink:css('--ink'),line:css('--line')};legend();
- var sc=mode==='swing'?15:mode==='vt'?8:50,nd=rgb.none;
+ var sc=mode==='swing'?15:50,nd=rgb.none;
  function cl(m){if(m===null||isNaN(m))return nd;var t=Math.max(-1,Math.min(1,m/sc));return t<0?mix(rgb.mid,rgb.rep,-t):mix(rgb.mid,rgb.dem,t)}
  if(lvl==='w'){var i,cc={};
   if(mode==='swing'){var A=c24(),Bc=c26(),rc=isRace(Bc);for(i=0;i<N;i++){var r=gid(i);if(r<0){col[i]=nd;continue}if(!(r in cc)){var x=cellSum(r,A,0),y=cellSum(r,Bc,1);cc[r]=x[0]&&y[0]&&(!rc||(contested(x)&&contested(y)))?cl(mv(y)-mv(x)):nd}col[i]=cc[r]}}
-  else if(mode==='vt'){var vc=vtCode(),v26=vtY==='26';for(i=0;i<N;i++){var gv=null;if(v26){var r2=gid(i);if(r2>=0){if(!(r2 in cc))cc[r2]=vtGap(cellSum(r2,vc,1),cellSum(r2,'P24',0),vc);gv=cc[r2]}}else{var u0=W[i][0];if(u0>=0)gv=vtGap(uv(vc,u0,0),uv('P24',u0,0),vc)}col[i]=gv===null?nd:cl(-gv)}}
   else{var y2=mode==='y26'?1:0,code=y2?c26():c24(),n=y2?N26:N24,cu=[];for(var u=0;u<n;u++){var z=uv(code,u,y2);cu[u]=z[0]&&(!isRace(code)||contested(z))?cl(mv(z)):nd}
    for(i=0;i<N;i++){var g=y2?W[i][1]:W[i][0];col[i]=g>=0?cu[g]:nd}}}
  acol=AD.map(function(d){if(mode==='flip'){var f=flipInfo(d);if(!f)return nd;var c=f.w26==='D'?rgb.dem:rgb.rep;return f.flip?mix(c,c,0):mix(rgb.mid,c,0.35)}return cl(aVal(d))})}
@@ -239,43 +235,6 @@ function f(n){return n.toLocaleString('en-US')}
 function pc(a,b){return b?(a/b*100).toFixed(1)+'%':'0.0%'}
 function fm(m,dn,rn){if(m===null)return'n/a';if(Math.abs(m)<0.05)return'Even';return(m>=0?dn:rn)+' +'+Math.abs(m).toFixed(1)}
 function sgn(x){return(x>=0?'+':'−')+Math.abs(x).toFixed(1)}
-function vtNames(vc,y,d,u){var yy=y?'2026 ':'2024 ';if(!isRace(vc)){var n=nmOf(vc);return{rep:n.rep,dem:n.dem,lab:yy+OFFN[vc]}}
- var x=0;if(u!==undefined&&u>=0){var nn=raceNm(vc,y,u);return{rep:nn.rep,dem:nn.dem,lab:yy+RN[vc]+' race'}}
- if(d&&RL[vc]===lvl)x=d[y?3:2];return{rep:x&&x[5]?x[5]:'Republican candidates',dem:x&&x[4]?x[4]:'Democratic candidates',lab:yy+RN[vc]+' race'}}
-function vtBlock(T,X,o){var a=X[2]/X[0]*100,t=T[2]/T[0]*100,g=a-t,a2=X[2]/(X[2]+X[1])*100,t2=T[2]/(T[2]+T[1])*100,g2=a2-t2,tn=nmOf('P24');
- function c(x,N){return'<b>'+f(x)+'<small>'+pc(x,N)+'</small></b>'}
- return'<div class="shift" style="color:var(--'+(g>=0?'rep':'dem')+')">'+o.rep+' ran '+Math.abs(g).toFixed(1)+' pts '+(Math.abs(g)<0.05?'even with':g>0?'ahead of':'behind')+' Trump</div>'
- +'<div class="g h"><span></span><span>'+o.lab+'</span><span>2024 President</span></div>'
- +'<div class="g"><span><i class="dot" style="background:var(--rep)"></i>'+o.rep+' / Trump</span>'+c(X[2],X[0])+c(T[2],T[0])+'</div>'
- +'<div class="g"><span><i class="dot" style="background:var(--dem)"></i>'+o.dem+' / Harris</span>'+c(X[1],X[0])+c(T[1],T[0])+'</div>'
- +'<div class="g"><span><i class="dot" style="background:var(--none)"></i>Other</span>'+c(X[3],X[0])+c(T[3],T[0])+'</div>'
- +'<div class="g"><span>Two-party share</span><b>'+a2.toFixed(1)+'%</b><b>'+t2.toFixed(1)+'%</b></div>'
- +'<div class="g"><span>Gap, all votes</span><b style="grid-column:span 2">'+sgn(g)+' pts</b></div>'
- +'<div class="g"><span>Gap, two-party</span><b style="grid-column:span 2">'+sgn(g2)+' pts</b></div>'
- +'<div class="g note"><span>Total votes</span><span>'+f(X[0])+'</span><span>'+f(T[0])+'</span></div>'
- +'<p class="note">Shares are of all votes cast, including third-party and write-in. Trump’s numbers are his 2024 vote in the same area. Turnout differs between years and between races.</p>'}
-function vtPanel(i){var d=AD[i],vc=vtCode(),y=vtY==='26'?1:0,X=dData(d,vc,y),T=dData(d,'P24',0),h='<h2>'+LV[lvl]+' District '+d[0]+'</h2>';
- if(!X[0])return h+'<p class="note">There was no '+(isRace(vc)?RN[vc]+' race':OFFN[vc])+' on the ballot here in '+(y?2026:2024)+'.</p>'+(isRace(vc)?candBlock(d):'');
- if(isRace(vc)&&!contested(X))return h+'<p class="note">One major party did not field a candidate here, so the result can’t be compared with Trump in a meaningful way.</p>'+candBlock(d);
- return h+vtBlock(T,X,vtNames(vc,y,d))+candBlock(d)}
-function vtWard(i){var w=W[i],vc=vtCode(),y=vtY==='26'?1:0,X,T,o;
- if(y){var r=gid(i);X=cellSum(r,vc,1);T=cellSum(r,'P24',0);var mem=cellMem[r];o=vtNames(vc,1,null,mem&&mem[1].length?mem[1][0]:undefined)}
- else{if(w[0]<0)return'<p class="note">No 2024 result matched this ward.</p>';X=uv(vc,w[0],0);T=uv('P24',w[0],0);o=vtNames(vc,0,null,isRace(vc)?w[0]:undefined)}
- if(!X[0]||!T[0])return'<p class="note">'+(isRace(vc)?'There was no '+RN[vc]+' race on the ballot here, or the ward':'This ward')+' can’t be compared. It has results in only one of the two years.</p>';
- if(isRace(vc)&&!contested(X))return'<p class="note">One major party did not field a candidate here, so the result can’t be compared with Trump in a meaningful way.</p>';
- return vtBlock(T,X,o)}
-function vtSummary(){var vc=vtCode(),y=vtY==='26'?1:0,h='<h2>Wisconsin, statewide</h2><p class="where">'+(y?2026:2024)+' Republican candidates vs. Trump 2024'+(lvl==='w'?'. Point at or tap a ward.':'. Point at or tap a district.')+'</p>';
- var X=stateSum(vc,y),T=stateSum('P24',0),o=vtNames(vc,y);
- var out=h+(X[0]?vtBlock(T,X,o):'');
- if(lvl==='w')return out;
- var L=[],up=0,dn=0,sm=0;AD.forEach(function(d){var g=vtGap(dData(d,vc,y),dData(d,'P24',0),vc);if(g===null)return;var x=RL[vc]===lvl?d[y?3:2]:0;L.push([d[0],g,x&&x[5]?x[5]:'District '+d[0]]);if(g>=0)up++;else dn++;sm+=g});
- if(!L.length)return out+'<p class="note">No districts with both a Democrat and a Republican in this race.</p>';
- L.sort(function(a,b){return b[1]-a[1]});
- function li(a){return'<div class="g"><span>'+a[2]+' <small>(D'+a[0]+')</small></span><b style="grid-column:span 2">'+sgn(a[1])+' pts</b></div>'}
- return out+'<div class="sec">By '+LV[lvl].toLowerCase()+' district</div><div class="shift">Ahead of Trump in '+up+' of '+L.length+' districts</div>'
- +'<div class="row"><span>Behind Trump</span><b>'+dn+'</b></div><div class="row"><span>Average gap</span><b>'+sgn(sm/L.length)+' pts</b></div>'
- +'<div class="sec">Most ahead of Trump</div>'+L.slice(0,5).map(li).join('')+'<div class="sec">Furthest behind</div>'+L.slice(-5).reverse().map(li).join('')
- +'<p class="note">Districts without a Democrat and a Republican in this race are grey.</p>'}
 
 function cand(c,n,v,T){return'<div class="row"><span><span class="dot" style="background:var(--'+c+')"></span>'+n+'</span><b>'+f(v)+' &middot; '+pc(v,T)+'</b></div>'}
 function rows(x,dN,rN){var T=x[0],Dm=x[1],R=x[2],O=x[3];if(!T)return'<p class="note">No votes were reported.</p>';dN=dN||'Democrat';rN=rN||'Republican';
@@ -304,7 +263,7 @@ function ctySwing(c){if(isRace(oS))return'';var a=countySum(c,c24(),0),b=countyS
 function candBlock(d){var h='';[0,1].forEach(function(y){var x=d[2+y];if(!x||!x[0])return;var T=x[0],dN=x[4]||'No Democrat on ballot',rN=x[5]||'No Republican on ballot';
   h+='<div class="row"><b>'+(y?2026:2024)+'</b></div>'+(x[1]>=x[2]?cand('dem',dN,x[1],T)+cand('rep',rN,x[2],T):cand('rep',rN,x[2],T)+cand('dem',dN,x[1],T))});
  return h?'<div class="sec">'+LV[lvl]+' candidates</div>'+h:''}
-function distPanel(i){if(mode==='vt')return vtPanel(i);var d=AD[i],lab=LV[lvl],h2='<h2>'+lab+' District '+d[0]+'</h2>',cb=candBlock(d);
+function distPanel(i){var d=AD[i],lab=LV[lvl],h2='<h2>'+lab+' District '+d[0]+'</h2>',cb=candBlock(d);
  if(mode!=='swing'){var y=mode==='y26'?1:0,yr=y?2026:2024,code=y?c26():c24(),x=dData(d,code,y);
   if(isRace(code)){var same=RL[code]===lvl,xn=same?d[y?3:2]:0,t=yr+' '+RN[code]+' race'+(same?'':' (votes cast in this district)');
    if(!x[0])return h2+'<p class="where">'+t+'</p><p class="note">There was no '+RN[code]+' race here in '+yr+'.</p>'+cb;
@@ -319,7 +278,6 @@ function distPanel(i){if(mode==='vt')return vtPanel(i);var d=AD[i],lab=LV[lvl],h
 function wardPanel(i){var w=W[i],u24=w[0],u26=w[1],nm=(mode!=='y24'&&u26>=0)?U6[u26]:u24>=0?U[u24]:u26>=0?U6[u26]:null;
  if(!nm)return'<h2>'+M[w[3]].split(',')[0]+', '+w[2]+'</h2><p class="where">'+M[w[3]].split(', ').slice(1).join(', ')+'</p><p class="note">No result matched this ward. It may have been created, merged or renumbered.</p>';
  var head='<h2>'+nm[0]+'</h2><p class="where">'+nm[1]+' County &middot; Wards '+nm[2]+(w[2]?' (this one: '+w[2].replace('Ward ','')+')':'')+'</p>';
- if(mode==='vt')return head+vtWard(i);
  if(mode==='swing'){var r=gid(i),A=c24(),Bc=c26(),a=cellSum(r,A,0),b=cellSum(r,Bc,1),l=labs(),rc=isRace(Bc);
   if(!a[0]||!b[0])return head+'<p class="note">This area can’t be compared. It has results in only one of the two years'+(rc?', or no '+RN[Bc]+' race in one of them':', because the ward was created, merged or renumbered')+'.</p>'+ctySwing(nm[1])+crossNote();
   var mem=cellMem[r],multi=mem[0].length>1||mem[1].length>1,ownx='';
@@ -344,7 +302,6 @@ function seatBlock(){var A=c24(),B=c26(),tot=AD.length,dot=function(c){return'<i
  return'<div class="sec">'+ttl+'</div>'+(t.d>=t.r?dr+rr:rr+dr)+(t.t?'<div class="row"><span>Tied</span><b>'+t.t+'</b></div>':'')+(t.n<tot?'<div class="row note"><span>Districts with this race</span><span>'+t.n+' of '+tot+'</span></div>':'')}
 function show(i){
  if(mode==='flip'){info.innerHTML=i>=0?flipPanel(i):flipSummary();return}
- if(mode==='vt'){info.innerHTML=i>=0?(lvl==='w'?wardPanel(i):vtPanel(i)):vtSummary();return}
  if(lvl!=='w'&&i>=0){info.innerHTML=distPanel(i);return}
  if(lvl==='w'&&i>=0){info.innerHTML=wardPanel(i);return}
  var hd='<h2>Wisconsin, statewide</h2>',html,A=c24(),Bc=c26(),hint=lvl==='w'?'Point at or tap a ward to see its result.':'Point at or tap a district to see its result.';
@@ -415,17 +372,15 @@ function refreshSel(){var so=document.getElementById('so'),sb=document.getElemen
  offs.style.display=mode==='flip'?'none':'flex';if(mode==='flip')return;
  var races=[['asm','Assembly race'],['sen','State Senate race'],['cng','Congressional race']];
  if(mode==='y24'){opts=[['P24','2024 President'],['S24','2024 U.S. Senate']];races.forEach(function(r){opts.push([r[0],'2024 '+r[1]])})}
- else if(mode==='vt'){if(vtY==='26'){opts=[['G26','2026 Governor'],['A26','2026 Attorney General'],['R26','2026 Secretary of State'],['T26','2026 State Treasurer']];races.forEach(function(r){opts.push([r[0],'2026 '+r[1]])})}else{opts=[['S24','2024 U.S. Senate']];races.forEach(function(r){opts.push([r[0],'2024 '+r[1]])})}}
  else{opts=[['G26','2026 Governor'],['A26','2026 Attorney General'],['R26','2026 Secretary of State'],['T26','2026 State Treasurer']];races.forEach(function(r){if(!(mode==='swing'&&r[0]==='sen'))opts.push([r[0],'2026 '+r[1]])})}
- var v=mode==='y24'?o24:mode==='y26'?o26:mode==='vt'?vtCode():oS;if(!opts.some(function(o){return o[0]===v}))v=opts[0][0];
- if(mode==='y24')o24=v;else if(mode==='y26')o26=v;else if(mode==='vt'){if(vtY==='26')vtO26=v;else vtO24=v}else oS=v;
+ var v=mode==='y24'?o24:mode==='y26'?o26:oS;if(!opts.some(function(o){return o[0]===v}))v=opts[0][0];
+ if(mode==='y24')o24=v;else if(mode==='y26')o26=v;else oS=v;
  so.innerHTML=opts.map(function(o){return'<option value="'+o[0]+'"'+(o[0]===v?' selected':'')+'>'+o[1]+'</option>'}).join('');
- if(mode==='vt'){sb.style.display='';sb.innerHTML=[['26','2026 candidates'],['24','2024 candidates']].map(function(o){return'<option value="'+o[0]+'"'+(o[0]===vtY?' selected':'')+'>'+o[1]+'</option>'}).join('')}
- else if(mode==='swing'&&!isRace(oS)){sb.style.display='';sb.innerHTML=[['P24','vs. 2024 President'],['S24','vs. 2024 U.S. Senate']].map(function(o){return'<option value="'+o[0]+'"'+(o[0]===bS?' selected':'')+'>'+o[1]+'</option>'}).join('')}
+ if(mode==='swing'&&!isRace(oS)){sb.style.display='';sb.innerHTML=[['P24','vs. 2024 President'],['S24','vs. 2024 U.S. Senate']].map(function(o){return'<option value="'+o[0]+'"'+(o[0]===bS?' selected':'')+'>'+o[1]+'</option>'}).join('')}
  else sb.style.display='none'}
 function refresh(){colors();show(hover>=0?hover:sel);draw()}
-document.getElementById('so').onchange=function(){var v=this.value;if(mode==='y24')o24=v;else if(mode==='y26')o26=v;else if(mode==='vt'){if(vtY==='26')vtO26=v;else vtO24=v}else oS=v;refreshSel();refresh()};
-document.getElementById('sb').onchange=function(){if(mode==='vt'){vtY=this.value;refreshSel()}else bS=this.value;refresh()};
+document.getElementById('so').onchange=function(){var v=this.value;if(mode==='y24')o24=v;else if(mode==='y26')o26=v;else oS=v;refreshSel();refresh()};
+document.getElementById('sb').onchange=function(){bS=this.value;refresh()};
 function setMode(m){mode=m;if(m!=='flip')lastMode=m;if(m==='flip'&&lvl!=='a'&&lvl!=='c')setLvl('a');[].forEach.call(document.querySelectorAll('#modes button'),function(b){b.className=b.getAttribute('data-m')===m?'on':''});refreshSel();refresh()}
 [].forEach.call(document.querySelectorAll('#modes button'),function(b){b.onclick=function(){setMode(b.getAttribute('data-m'))}});
 var lg=document.getElementById('legend');function lh(){document.documentElement.style.setProperty('--lh',lg.offsetHeight+'px')}if(window.ResizeObserver)new ResizeObserver(lh).observe(lg);lh();
